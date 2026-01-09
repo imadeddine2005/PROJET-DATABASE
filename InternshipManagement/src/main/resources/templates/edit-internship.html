@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier un Stage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        .animate-fade-in { animation: fadeIn 0.6s ease-out; }
+        .animate-slide-in { animation: slideIn 0.5s ease-out; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 pt-16">
+    
+    <!-- Navbar Professeur -->
+    <nav class="fixed top-0 w-full z-50 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-2xl"></i>
+                    </div>
+                    <span class="text-xl font-bold">Internship Manager</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <span class="text-sm bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl font-semibold border border-white/30">Professeur</span>
+                    <form th:action="@{/logout}" method="post" class="inline">
+                        <button type="submit" 
+                                class="px-5 py-2.5 bg-red-500/90 hover:bg-red-600 rounded-xl transition-all hover:scale-105 hover:shadow-xl font-semibold flex items-center space-x-2 group">
+                            <i class="fas fa-sign-out-alt group-hover:translate-x-1 transition-transform"></i>
+                            <span>Déconnexion</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages Flash -->
+    <div th:if="${success}" class="max-w-6xl mx-auto px-4 pt-4 animate-fade-in">
+        <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-xl shadow-lg flex items-center space-x-3" role="alert">
+            <i class="fas fa-check-circle text-2xl"></i>
+            <span th:text="${success}" class="font-medium"></span>
+        </div>
+    </div>
+    <div th:if="${error}" class="max-w-6xl mx-auto px-4 pt-4 animate-fade-in">
+        <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-xl shadow-lg flex items-center space-x-3" role="alert">
+            <i class="fas fa-exclamation-circle text-2xl"></i>
+            <span th:text="${error}" class="font-medium"></span>
+        </div>
+    </div>
+
+    <!-- Contenu Principal -->
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <div class="mb-8 animate-slide-in">
+            <a th:href="@{/students/{id}/stages(id=${student.id})}" 
+               class="mb-6 inline-flex items-center space-x-2 text-indigo-600 hover:text-indigo-800 font-semibold group">
+                <i class="fas fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                <span>Retour aux stages</span>
+            </a>
+        </div>
+
+        <!-- Header avec gradient -->
+        <div class="mb-6 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-2xl shadow-2xl p-8 text-white animate-fade-in">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-edit text-3xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold">Modifier le stage</h1>
+                    <p class="text-white/90 text-lg mt-2 flex items-center space-x-2">
+                        <i class="fas fa-user-graduate"></i>
+                        <span th:text="${student.name}"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-2xl p-8 animate-fade-in border border-gray-100">
+            <form th:action="@{/internships/edit}" th:object="${internship}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                <input type="hidden" th:field="*{student.id}" />
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-building text-indigo-600"></i>
+                            <span>Entreprise</span>
+                        </label>
+                        <input type="text" 
+                               th:field="*{company}" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50"
+                               required />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-user-tie text-purple-600"></i>
+                            <span>Encadrant</span>
+                        </label>
+                        <input type="text" 
+                               th:field="*{supervisor}" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all bg-gray-50"
+                               required />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-calendar-plus text-green-600"></i>
+                            <span>Date début</span>
+                        </label>
+                        <input type="date" 
+                               name="startDate"
+                               th:value="${internship.startDate != null ? #temporals.format(internship.startDate, 'yyyy-MM-dd') : ''}"
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-green-200 focus:border-green-500 transition-all bg-gray-50" 
+                               required />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-calendar-check text-red-600"></i>
+                            <span>Date fin</span>
+                        </label>
+                        <input type="date" 
+                               name="endDate"
+                               th:value="${internship.endDate != null ? #temporals.format(internship.endDate, 'yyyy-MM-dd') : ''}"
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-red-200 focus:border-red-500 transition-all bg-gray-50" 
+                               required />
+                    </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-envelope text-blue-600"></i>
+                            <span>Email</span>
+                        </label>
+                        <input type="email" 
+                               th:field="*{email}" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all bg-gray-50"
+                               required />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-phone text-teal-600"></i>
+                            <span>Téléphone</span>
+                        </label>
+                        <input type="tel" 
+                               th:field="*{phone}" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-teal-200 focus:border-teal-500 transition-all bg-gray-50"
+                               required />
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                        <i class="fas fa-book text-amber-600"></i>
+                        <span>Sujet de stage</span>
+                    </label>
+                    <textarea th:field="*{subject}" 
+                              class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-amber-200 focus:border-amber-500 transition-all bg-gray-50" 
+                              rows="4"
+                              placeholder="Décrivez le sujet du stage..."></textarea>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mt-6">
+                    <div th:if="${internship.reportFilePath != null}" class="md:col-span-2">
+                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-file-pdf text-rose-600"></i>
+                            <span>Rapport actuel</span>
+                        </label>
+                        <div class="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center space-x-3">
+                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                            <p class="text-gray-700 font-medium" th:text="${internship.reportFilePath}"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-star text-yellow-500"></i>
+                            <span>Note</span>
+                        </label>
+                        <input type="number" 
+                               th:field="*{note}" 
+                               min="0" max="100" 
+                               step="0.5"
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-yellow-200 focus:border-yellow-500 transition-all bg-gray-50"
+                               placeholder="Note sur 100" />
+                    </div>
+                </div>
+
+                <div class="flex space-x-4 mt-8">
+                    <a th:href="@{/students/{id}/stages(id=${student.id})}" 
+                       class="flex-1 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-bold text-center text-gray-700">
+                        Annuler
+                    </a>
+                    <button type="submit" 
+                            class="flex-1 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white px-6 py-3 rounded-xl hover:shadow-2xl transition-all hover:scale-105 font-bold flex items-center justify-center space-x-2 group">
+                        <i class="fas fa-save group-hover:rotate-12 transition-transform"></i>
+                        <span>Enregistrer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
+
